@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Mobile study app for the gait cycle in Biomechanics 2. Organized modules on gait analysis, gait cycle, stance and swing phases, with applied clinical questions after each module and a points system.">
+<title>Gait Cycle Lab</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#6b7280;--accent:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#e5e7eb;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f141d;--card:#1a2130;--text:#e8ecf4;--muted:#9aa4b5;--accent:#60a5fa;--line:#2a3345;color-scheme:dark}}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px;margin:0}
+.pts{background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.mod{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:10px}
+.mod h2{font-size:16px;margin:0}
+.mod small{color:var(--muted)}
+.badge{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--line);white-space:nowrap}
+.badge.done{background:var(--ok);color:#fff}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0 0}
+.bar>div{height:100%;background:var(--accent);transition:width .3s}
+.back{background:none;border:none;color:var(--accent);font-size:15px;padding:6px 0;cursor:pointer}
+h2.sec{font-size:17px;margin:18px 0 8px}
+.sub{border-inline-start:4px solid var(--accent);padding:10px 12px;margin:8px 0;background:var(--bg);border-radius:8px}
+.sub b{display:block;font-size:15px}
+.sub .range{color:var(--accent);font-size:13px;font-weight:600}
+.sub p{margin:4px 0 0;font-size:14px}
+.q{font-weight:600;margin:0 0 10px}
+.opt{display:block;width:100%;text-align:start;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-size:15px;cursor:pointer;font-family:inherit}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:#dcfce7;color:#14532d}
+.opt.wrong{border-color:var(--bad);background:#fee2e2;color:#7f1d1d}
+.fb{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:8px}
+.fb.ok{background:#dcfce7;color:#14532d}
+.fb.no{background:#fee2e2;color:#7f1d1d}
+.tag{display:inline-block;font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px}
+.done-msg{text-align:center;font-weight:600;color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gait Cycle Lab</h1>
+  <span class="pts" id="pts">0 نقطة</span>
+</header>
+<main id="app"></main>
+
+<script>
+const M = [
+  {
+    t: "Intro to Gait Analysis",
+    c: [
+      ["What it is", "A specialized medical technology used to evaluate patients with complex walking problems, such as children with cerebral palsy (CP). It systematically identifies variations in the gait pattern and finds their causes and effects on the person."],
+      ["Why we do it", "• Determine gait functions, irregularities, and classifications\n• Select better treatment for patients\n• Provide gait enhancement\n• Monitor progress and predict the outcome of an intervention\n• Evaluate the effect of rehabilitation interventions"]
+    ],
+    q: [
+      {s: "A child with cerebral palsy walks with an altered pattern. Which purpose best describes using gait analysis here?", o: ["To identify variations in the gait pattern and their causes", "To measure the child's body temperature", "To replace the need for treatment", "To test the child's vision"], a: 0, e: "Gait analysis identifies gait variations, finds their causes, and guides treatment selection."},
+      {s: "Which of these is NOT a listed reason for performing gait analysis?", o: ["Monitoring progress after an intervention", "Selecting better treatment", "Diagnosing heart rhythm disorders", "Evaluating rehabilitation effects"], a: 2, e: "Gait analysis focuses on walking; heart rhythm diagnosis is outside its listed purposes."}
+    ]
+  },
+  {
+    t: "The Gait Cycle",
+    c: [
+      ["Definition", "Normal gait is a rhythmic, systematic, and coordinated movement of the limbs and trunk that moves the body's centre of mass forward. The fundamental unit of walking is the gait cycle."],
+      ["Where it starts and ends", "The cycle starts at 0% with initial contact (heel contact) of one foot, and ends at 100% with the next contact of the SAME foot."],
+      ["Stance and swing", "• Stance: heel strike to toe-off, about 62% of the cycle\n• Swing: toe-off to heel contact, about 38% of the cycle\n• Stride = one gait cycle = Right step + Left step"],
+      ["Contralateral limb", "The opposite limb is offset by 50%. When one limb is in swing, the other is in stance."]
+    ],
+    q: [
+      {s: "A gait cycle starts at which event?", o: ["Toe-off", "Initial contact (heel contact) of one foot", "Mid swing", "Terminal swing"], a: 1, e: "The cycle begins at 0% with initial contact of one foot."},
+      {s: "A patient's right foot is in swing. What is the left foot doing?", o: ["Swing", "Stance", "Toe-off", "Heel contact"], a: 1, e: "Limbs are offset by 50%, so when one is in swing, the other is in stance."},
+      {s: "What percentage of the gait cycle is the swing phase?", o: ["62%", "50%", "38%", "25%"], a: 2, e: "Stance is about 62%, so swing is about 38%."}
+    ]
+  },
+  {
+    t: "Stance Phase (0–62%)",
+    c: [
+      ["Initial contact", "0–2% | Heel just touches the floor. Limb is positioned to start stance with a heel rocker."],
+      ["Loading response", "2–12% | Foot flat. Weight is rapidly transferred to the outstretched limb. Objectives: shock absorption, weight-bearing stability, preservation of progression."],
+      ["Mid stance", "12–31% | Body weight is directly over the supporting limb. Objectives: progression over the stationary foot, limb and trunk stability."],
+      ["Terminal stance (heel-off)", "31–50% | The heel of the reference limb leaves the ground. Body moves ahead of the limb and weight shifts onto the forefoot."],
+      ["Pre-swing (push-off)", "50–62% | Heel-off to toe-off. Large propulsive forces move the body forward. Objective: position the limb for swing."]
+    ],
+    q: [
+      {s: "A patient's heel has just touched the floor. Which phase and interval is this?", o: ["Mid stance, 12–31%", "Initial contact, 0–2%", "Pre-swing, 50–62%", "Terminal swing, 87–100%"], a: 1, e: "Initial contact (heel strike) covers 0–2%."},
+      {s: "Body weight is directly over a single stable leg. Which subphase is this?", o: ["Loading response", "Mid stance", "Terminal stance", "Initial swing"], a: 1, e: "Mid stance (12–31%) is when weight is directly over the supporting limb."},
+      {s: "The heel lifts off the ground, and weight moves onto the forefoot. Which subphase?", o: ["Terminal stance (31–50%)", "Pre-swing (50–62%)", "Loading response (2–12%)", "Mid swing (75–87%)"], a: 0, e: "Heel-off happens in terminal stance, and the body moves ahead of the limb."},
+      {s: "Which subphase produces large propulsive forces and positions the limb for swing?", o: ["Mid stance", "Loading response", "Pre-swing", "Initial contact"], a: 2, e: "Pre-swing (push-off, 50–62%) is when propulsion happens and the limb is positioned for swing."}
+    ]
+  },
+  {
+    t: "Swing Phase (62–100%)",
+    c: [
+      ["Initial swing (toe-off)", "62–75% | Toe leaves the ground. Weight rapidly unloads to the other limb. Objectives: foot clearance and advancing the limb from its trailing position."],
+      ["Mid swing", "75–87% | The swinging limb passes directly beneath the body. Objectives: limb advancement and foot clearance."],
+      ["Terminal swing", "87–100% | The knee extends and the limb prepares to contact the ground. Objectives: complete limb advancement and prepare the limb for stance."]
+    ],
+    q: [
+      {s: "A patient's toe has just left the ground. Which subphase is this?", o: ["Initial swing (62–75%)", "Mid swing (75–87%)", "Terminal swing (87–100%)", "Terminal stance (31–50%)"], a: 0, e: "Toe-off marks the start of initial swing at 62%."},
+      {s: "A patient's knee is extending and the limb is preparing to land. Which subphase?", o: ["Mid swing", "Pre-swing", "Terminal swing", "Initial contact"], a: 2, e: "Terminal swing (87–100%) ends with the limb ready for initial contact."},
+      {s: "A patient's swinging limb is directly under the body. Which interval is this?", o: ["62–75%", "75–87%", "87–100%", "2–12%"], a: 1, e: "Mid swing, 75–87%, occurs when the limb passes directly under the body."},
+      {s: "A patient shows poor foot clearance during swing. Which objective is being affected?", o: ["Shock absorption", "Foot clearance from the floor", "Terminal stance progression", "Weight acceptance"], a: 1, e: "Foot clearance is a key objective in initial and mid swing."}
+    ]
+  }
+];
+
+let points = 0;
+const answered = M.map(m => m.q.map(() => null));
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function modDone(i){ return answered[i].every(v => v !== null); }
+function modScore(i){ return answered[i].filter(v => v === true).length; }
+
+function renderHome(){
+  $("app").innerHTML = `
+    <div class="card"><small style="color:var(--muted)">كل module فيه محتوى مختصر وأسئلة تطبيقية. كل إجابة صح بتكسبك 10 نقط.</small></div>
+    ${M.map((m,i)=>`
+      <div class="card mod" onclick="renderModule(${i})">
+        <div>
+          <small>Module ${i+1}</small>
+          <h2>${esc(m.t)}</h2>
+          <div class="bar"><div style="width:${(modScore(i)/m.q.length)*100}%"></div></div>
+        </div>
+        <span class="badge ${modDone(i)?'done':''}">${modDone(i)?'✓ خلص':modScore(i)+'/'+m.q.length}</span>
+      </div>`).join("")}`;
+  $("pts").textContent = points + " نقطة";
+}
+
+function renderModule(i){
+  const m = M[i];
+  $("app").innerHTML = `
+    <button class="back" onclick="renderHome()">→ رجوع للرئيسية</button>
+    <div class="card"><span class="tag">Module ${i+1}</span><h2 style="margin:0 0 6px">${esc(m.t)}</h2></div>
+    ${m.c.map(([h,b])=>`<div class="card"><b>${esc(h)}</b><p style="margin:6px 0 0;white-space:pre-line">${esc(b)}</p></div>`).join("")}
+    <h2 class="sec">أسئلة تطبيقية</h2>
+    <div id="qs">${m.q.map((q,qi)=>`
+      <div class="card">
+        <p class="q">${qi+1}. ${esc(q.s)}</p>
+        ${q.o.map((o,oi)=>`<button class="opt" id="o${i}_${qi}_${oi}" onclick="ans(${i},${qi},${oi})">${esc(o)}</button>`).join("")}
+        <div id="f${i}_${qi}"></div>
+      </div>`).join("")}
+    </div>
+    <div id="end"></div>`;
+  lockAnswered(i);
+  checkEnd(i);
+}
+
+function lockAnswered(i){
+  M[i].q.forEach((q,qi)=>{
+    if(answered[i][qi] !== null) showFeedback(i,qi,null);
+  });
+}
+
+function ans(i,qi,oi){
+  if(answered[i][qi] !== null) return;
+  const q = M[i].q[qi];
+  const ok = oi === q.a;
+  answered[i][qi] = ok;
+  if(ok) points += 10;
+  const picked = document.getElementById(`o${i}_${qi}_${oi}`);
+  picked.classList.add(ok ? "right" : "wrong");
+  if(!ok) document.getElementById(`o${i}_${qi}_${q.a}`).classList.add("right");
+  showFeedback(i,qi,ok);
+  $("pts").textContent = points + " نقطة";
+  checkEnd(i);
+}
+
+function showFeedback(i,qi,ok){
+  const q = M[i].q[qi];
+  const v = answered[i][qi];
+  q.o.forEach((_,oi)=>{ const b=document.getElementById(`o${i}_${qi}_${oi}`); if(b){ b.disabled=true; if(oi===q.a) b.classList.add("right"); } });
+  const box = document.getElementById(`f${i}_${qi}`);
+  if(v === null || box.innerHTML) return;
+  box.innerHTML = `<div class="fb ${v?'ok':'no'}">${v?'✅ إجابة صح! +10 نقط':'❌ غلط.'} ${esc(q.e)}</div>`;
+}
+
+function checkEnd(i){
+  const el = $("end");
+  if(!el) return;
+  if(modDone(i)){
+    el.innerHTML = `<div class="card done-msg">خلصت الـ Module ✓ — نتيجتك ${modScore(i)} من ${M[i].q.length}</div>
+      <button class="back" onclick="renderHome()">→ رجوع للرئيسية</button>`;
+  }
+}
+
+renderHome();
+</script>
+</body>
+</html>
